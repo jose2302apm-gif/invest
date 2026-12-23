@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <meta name="description" content="Painel pessoal para acompanhar investimentos, patrimônio, proventos e movimentações.">
+  <title>Saldo — Painel de investimentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">s.</span><span>saldo<span class="brand-dot">.</span></span></a>
+      <div class="side-label">VISÃO GERAL</div>
+      <a class="nav-item active" href="#overview"><span class="nav-icon">▦</span> Painel</a>
+      <a class="nav-item" href="#portfolio"><span class="nav-icon">◫</span> Carteira</a>
+      <a class="nav-item" href="#activity"><span class="nav-icon">↕</span> Movimentações</a>
+      <div class="side-bottom">
+        <div class="storage-card">
+          <span class="storage-dot"></span>
+          <div><strong>Salvamento automático</strong><small>Seus dados ficam neste navegador.</small></div>
+        </div>
+        <button class="nav-item plain" id="exportBtn"><span class="nav-icon">⇩</span> Exportar backup</button>
+        <label class="nav-item plain import-label"><span class="nav-icon">⇧</span> Importar backup<input id="importFile" type="file" accept="application/json"></label>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">SUAS FINANÇAS, EM DIA</div><h1>Visão geral</h1></div>
+        <div class="top-actions">
+          <div class="market-status"><span class="pulse"></span><span id="quoteStatus">Cotações manuais</span><small id="lastUpdate">—</small></div>
+          <button class="btn btn-ghost" id="settingsBtn">⚙ <span>Configurações</span></button>
+          <button class="btn btn-primary" id="addBtn">＋ Novo investimento</button>
+        </div>
+      </header>
+
+      <section class="hero-grid" id="overview">
+        <article class="balance-card">
+          <div class="card-top"><span class="muted-light">PATRIMÔNIO INVESTIDO</span><button class="eye-btn" id="hideValues" title="Ocultar valores">◉</button></div>
+          <div class="big-value" id="totalValue">R$ 0,00</div>
+          <div class="balance-foot"><span class="trend-pill" id="portfolioChange">—</span><span class="muted-light">valor de mercado da carteira</span></div>
+          <div class="balance-decoration"></div>
+          <div class="balance-bottom"><span>ATIVOS NA CARTEIRA</span><strong id="assetCount">0 ativos</strong></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head"><span>Renda mensal estimada</span><span class="metric-icon">↗</span></div>
+          <div class="metric-value" id="monthlyIncome">R$ 0,00</div>
+          <div class="metric-note">Proventos projetados por mês</div>
+          <div class="metric-bottom"><span>NO ANO</span><strong id="annualIncome">R$ 0,00</strong></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-head"><span>Total aportado</span><span class="metric-icon">＋</span></div>
+          <div class="metric-value" id="investedValue">R$ 0,00</div>
+          <div class="metric-note">Custo acumulado das posições</div>
+          <div class="metric-bottom"><span>RESULTADO</span><strong id="profitValue">R$ 0,00</strong></div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel portfolio-panel" id="portfolio">
+          <div class="section-heading"><div><div class="eyebrow">ACOMPANHAMENTO</div><h2>Minha carteira</h2></div><button class="text-btn" id="seeAllBtn">Ver detalhes ↗</button></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>ATIVO</th><th>QUANTIDADE</th><th>PREÇO</th><th>VALOR TOTAL</th><th>RENDA/MÊS</th><th></th></tr></thead>
+              <tbody id="portfolioRows"></tbody>
+            </table>
+            <div class="empty-state" id="emptyPortfolio" hidden><div class="empty-icon">◫</div><strong>Sua carteira começa aqui</strong><span>Adicione seu primeiro investimento para acompanhar tudo em um só lugar.</span><button class="btn btn-primary" id="emptyAddBtn">＋ Adicionar ativo</button></div>
+          </div>
+        </article>
+        <article class="panel allocation-panel">
+          <div class="section-heading"><div><div class="eyebrow">DISTRIBUIÇÃO</div><h2>Onde está seu dinheiro</h2></div></div>
+          <div class="donut-wrap"><div class="donut" id="donut"><div class="donut-center"><strong id="allocationTotal">R$ 0</strong><small>carteira</small></div></div></div>
+          <div class="legend" id="allocationLegend"></div>
+        </article>
+      </section>
+
+      <section class="panel activity-panel" id="activity">
+        <div class="section-heading"><div><div class="eyebrow">HISTÓRICO</div><h2>Últimas movimentações</h2></div><button class="text-btn" id="allActivityBtn">Ver histórico ↗</button></div>
+        <div class="activity-list" id="activityList"></div>
+        <div class="activity-empty" id="emptyActivity">Suas compras e retiradas aparecerão aqui.</div>
+      </section>
+      <footer><span>Saldo <b>·</b> controle pessoal de investimentos</span><span id="footerDate"></span></footer>
+    </main>
+  </div>
+
+  <dialog id="investmentDialog" class="modal">
+    <form id="investmentForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">CARTEIRA</div><h2 id="investmentTitle">Adicionar investimento</h2></div><button type="button" class="close-btn" data-close>×</button></div>
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <label class="field span-2">Nome ou ticker<input id="assetTicker" placeholder="Ex.: MXRF11" maxlength="20" required></label>
+        <label class="field">Categoria<select id="assetType"><option value="FII">Fundo imobiliário</option><option value="Ação">Ação</option><option value="Renda fixa">Renda fixa</option><option value="Cripto">Cripto</option><option value="ETF">ETF</option><option value="Outro">Outro</option></select></label>
+        <label class="field">Quantidade<input id="assetQty" type="number" min="0.00000001" step="any" placeholder="Ex.: 10" required></label>
+        <label class="field">Preço atual (R$)<input id="assetPrice" type="number" min="0" step="any" placeholder="0,00" required></label>
+        <label class="field">Preço médio de compra (R$)<input id="assetAverage" type="number" min="0" step="any" placeholder="Se não souber, use o preço atual"></label>
+        <label class="field span-2">Rendimento por cota/mês (R$)<input id="assetDividend" type="number" min="0" step="any" placeholder="Ex.: 0,095"></label>
+      </div>
+      <p class="form-hint">O rendimento mensal é uma estimativa baseada no valor informado por você. Não é garantia de pagamento.</p>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" type="submit">Salvar investimento</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="transactionDialog" class="modal">
+    <form id="transactionForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">MOVIMENTAÇÃO</div><h2 id="transactionTitle">Registrar movimentação</h2></div><button type="button" class="close-btn" data-close>×</button></div>
+      <label class="field">Ativo<select id="transactionAsset" required></select></label>
+      <div class="form-grid">
+        <label class="field">Tipo<select id="transactionType"><option value="compra">Compra / aporte</option><option value="venda">Retirada / venda</option></select></label>
+        <label class="field">Quantidade<input id="transactionQty" type="number" min="0.00000001" step="any" required></label>
+        <label class="field">Preço por unidade (R$)<input id="transactionPrice" type="number" min="0" step="any" required></label>
+        <label class="field">Data<input id="transactionDate" type="date" required></label>
+      </div>
+      <p class="form-hint">Compras aumentam sua posição e atualizam o preço médio. Vendas reduzem a quantidade e o custo proporcional.</p>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Cancelar</button><button class="btn btn-primary" type="submit">Confirmar movimentação</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <form id="settingsForm" method="dialog">
+      <div class="modal-head"><div><div class="eyebrow">PREFERÊNCIAS</div><h2>Configurações</h2></div><button type="button" class="close-btn" data-close>×</button></div>
+      <div class="settings-block"><strong>Cotações automáticas</strong><p>O painel consulta a função segura do Netlify a cada 10 segundos. Para ativar, cadastre <b>BRAPI_TOKEN</b> nas variáveis de ambiente do seu site Netlify. O token fica no servidor e não é exposto no navegador.</p><a href="https://brapi.dev/" target="_blank" rel="noreferrer">Obter token na brapi ↗</a></div>
+      <div class="settings-block"><strong>Persistência dos dados</strong><p>Os dados são salvos automaticamente neste navegador. Use Exportar backup para guardar uma cópia e Importar backup para recuperar em outro dispositivo ou navegador.</p></div>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Fechar</button><button class="btn btn-primary" type="submit">Salvar configurações</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
